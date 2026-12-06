@@ -1,0 +1,304 @@
+/* Lantern Noodles — visual system.
+   Tokens: one night-blue ramp, one lantern-amber ramp, steam cream for text.
+   Night blues carry the rain and the dark shop; amber carries every warm,
+   living thing (lantern, hearth, the shop's heart). Cream is the only text ink. */
+
+:root {
+  --night-deep: #0d1626;   /* alley sky, unlit shadow */
+  --night-wall: #1b2a41;   /* wet alley wall, unlit interior */
+  --night-mist: #2e4463;   /* doorway glass, puddle reflections */
+  --rain-pale: #88b8c8;    /* rain streaks, quiet secondary text */
+  --amber-glow: #f4a940;   /* lit paper lantern, warm light wash */
+  --ember: #d96b27;        /* hearth fire, selected-item ring */
+  --cedar: #6e3f26;        /* counter, shelf, stool */
+  --timber: #2f1b14;       /* dark wood outlines */
+  --cream: #f5ecd7;        /* steam, dialogue text, menu slats */
+  --porcelain: #ddd1b8;    /* bowls, teacup */
+  --plum: #8e2e46;         /* pickled-plum jar, matchbox */
+  --dawn: #e9a97e;         /* ending sky */
+  --panel: rgba(13, 22, 38, 0.92);
+  --panel-line: rgba(245, 236, 215, 0.22);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #070b12;
+}
+
+body {
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  color: var(--cream);
+}
+
+#stage {
+  position: relative;
+  width: 1280px;
+  height: 800px;
+  margin: 0 auto;
+  background: var(--night-deep);
+  overflow: hidden;
+  user-select: none;
+}
+
+#scene-wrap {
+  position: relative;
+  width: 1280px;
+  height: 620px;
+}
+
+#scene { display: block; }
+
+/* ---- hotspots: a soft pulsing ring that always reads as "click me" ---- */
+#hotspots { position: absolute; inset: 0; }
+
+.hotspot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.hotspot .ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  border: 2px solid rgba(244, 169, 64, 0.85);
+  box-shadow: 0 0 0 4px rgba(244, 169, 64, 0.18), 0 0 18px rgba(244, 169, 64, 0.45);
+  animation: ring-breathe 2.4s ease-in-out infinite;
+}
+.hotspot .dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--amber-glow);
+  box-shadow: 0 0 10px 2px rgba(244, 169, 64, 0.8);
+}
+.hotspot .tag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  color: var(--cream);
+  font-size: 14px;
+  letter-spacing: 0.02em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+.hotspot:hover .tag, .hotspot:focus-visible .tag { opacity: 1; }
+.hotspot:focus-visible { outline: 2px solid var(--cream); outline-offset: 2px; }
+.hotspot:hover .ring { border-color: var(--cream); }
+.hotspot[hidden] { display: none; }
+
+@keyframes ring-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(1.07); opacity: 1; }
+}
+
+/* ---- toast: one-line narration that floats over the scene ---- */
+#toast {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  max-width: 860px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  color: var(--cream);
+  font-size: 15px;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+#toast.show { opacity: 1; }
+
+/* ---- dialogue bar ---- */
+#dialogue {
+  position: relative;
+  height: 92px;
+  margin: 0 24px;
+  padding: 14px 20px 12px 24px;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 12px;
+  cursor: pointer;
+}
+#speaker {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--amber-glow);
+  margin-bottom: 4px;
+}
+#line {
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--cream);
+}
+#next-hint {
+  position: absolute;
+  right: 16px;
+  bottom: 8px;
+  font-size: 12px;
+  color: var(--rain-pale);
+  letter-spacing: 0.05em;
+}
+#next-hint[hidden] { display: none; }
+
+/* ---- inventory + caption bar ---- */
+#hud {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 88px;
+  padding: 0 24px;
+}
+#inventory {
+  display: flex;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+.slot {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  background: var(--night-wall);
+  border: 2px solid var(--panel-line);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  padding: 0;
+  color: var(--cream);
+}
+.slot svg { width: 30px; height: 30px; }
+.slot .slot-name {
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--rain-pale);
+  white-space: nowrap;
+}
+.slot.empty { opacity: 0.35; cursor: default; }
+.slot.selected {
+  border-color: var(--ember);
+  box-shadow: 0 0 0 2px rgba(217, 107, 39, 0.55), 0 0 14px rgba(217, 107, 39, 0.45);
+}
+.slot.selected .slot-name { color: var(--amber-glow); }
+#caption {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--rain-pale);
+}
+#hud-buttons { display: flex; gap: 10px; flex: 0 0 auto; }
+#hud-buttons button {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--panel-line);
+  background: var(--night-wall);
+  color: var(--cream);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+#hud-buttons button:hover { border-color: var(--amber-glow); }
+
+/* ---- ending card ---- */
+#ending {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(7, 11, 18, 0.45);
+}
+#ending[hidden] { display: none; }
+#ending-card {
+  width: 560px;
+  padding: 36px 44px 30px;
+  text-align: center;
+  background: var(--panel);
+  border: 1px solid rgba(244, 169, 64, 0.55);
+  border-radius: 16px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+}
+#ending-kicker {
+  font-size: 13px;
+  letter-spacing: 0.35em;
+  color: var(--amber-glow);
+  margin-bottom: 10px;
+}
+#ending-title {
+  font-family: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  font-size: 40px;
+  margin: 0 0 12px;
+  color: var(--cream);
+}
+#ending-text {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--cream);
+  margin: 0 0 22px;
+}
+#again-button {
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--amber-glow);
+  color: var(--night-deep);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#again-button:hover { background: var(--dawn); }
+
+#status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Scene animation helpers (driven by art.js class toggles) */
+.steam-puff { animation: steam-rise 3.2s ease-in-out infinite; opacity: 0; }
+@keyframes steam-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  25% { opacity: 0.75; }
+  100% { transform: translateY(-46px); opacity: 0; }
+}
+.rain-line { animation: rain-fall 0.9s linear infinite; }
+@keyframes rain-fall {
+  from { transform: translateY(-14px); }
+  to { transform: translateY(26px); }
+}
+.flame { animation: flame-flicker 0.7s ease-in-out infinite alternate; transform-origin: center bottom; }
+@keyframes flame-flicker {
+  from { transform: scaleY(1) skewX(-1.5deg); opacity: 0.9; }
+  to { transform: scaleY(1.12) skewX(1.5deg); opacity: 1; }
+}
